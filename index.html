@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - Project Management Tool</title>
+  <!-- Google Fonts: Inter and Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Auth Screen Container -->
+  <div id="auth-screen" class="auth-container">
+    <div class="auth-card glass-panel">
+      <div class="auth-header">
+        <h1 class="logo-text gradient-text">TaskFlow</h1>
+        <p class="auth-subtitle">Collaborate, Track, and Deliver</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tab-register" class="tab-btn" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleAuthSubmit(event, 'login')">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="Enter username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleAuthSubmit(event, 'register')">
+        <div class="form-group">
+          <label for="register-username">Username</label>
+          <input type="text" id="register-username" placeholder="Choose username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" placeholder="Choose strong password" required autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label for="register-bio">Short Bio</label>
+          <textarea id="register-bio" placeholder="Tell us about yourself..." rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+      <div id="auth-error" class="error-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- App Dashboard Layout -->
+  <div id="app-dashboard" class="app-layout hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar glass-panel">
+      <div class="sidebar-brand">
+        <span class="logo-text gradient-text">TaskFlow</span>
+      </div>
+      
+      <!-- Current User Mini Profile -->
+      <div class="user-summary" id="sidebar-user-summary">
+        <img src="" alt="Avatar" class="user-avatar" id="sidebar-user-avatar">
+        <div class="user-info">
+          <span class="user-name" id="sidebar-user-name">Loading...</span>
+          <span class="user-tag">Developer</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-label">Workspace</div>
+        <a href="#" class="menu-item active" id="nav-projects" onclick="navigateTo('projects')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          Project Boards
+        </a>
+        <a href="#" class="menu-item logout-btn" onclick="handleLogout()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          Sign Out
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top App Header -->
+      <header class="app-header glass-panel">
+        <h2 id="view-title" class="view-title">Project Boards</h2>
+        
+        <!-- Header Controls -->
+        <div class="header-controls">
+          <!-- Notification Dropdown Container -->
+          <div class="notification-wrapper">
+            <button class="icon-btn" id="notif-btn" onclick="toggleNotifications()">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 4.36 6 6.92 6 10v5l-2 2v1h16v-1l-2-2z"/></svg>
+              <span class="badge hidden" id="notif-badge">0</span>
+            </button>
+            
+            <div class="notification-dropdown glass-panel hidden" id="notif-dropdown">
+              <div class="dropdown-header">
+                <h3>Notifications</h3>
+                <button class="text-btn text-small" onclick="clearNotifications()">Clear all</button>
+              </div>
+              <div class="dropdown-body" id="notif-list">
+                <div class="notif-placeholder">No new notifications</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <main class="content-body" id="main-content-view">
+        
+        <!-- VIEW: PROJECTS LIST -->
+        <section id="view-projects" class="view-section">
+          <div class="projects-actions">
+            <button class="btn btn-primary" onclick="openModal('modal-create-project')">
+              <svg class="icon icon-inline" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              New Project Board
+            </button>
+          </div>
+          
+          <div class="projects-grid" id="projects-list-grid">
+            <div class="loader">Loading projects...</div>
+          </div>
+        </section>
+
+        <!-- VIEW: KANBAN BOARD -->
+        <section id="view-board" class="view-section hidden">
+          <div class="board-header">
+            <div class="board-header-info">
+              <button class="btn-back" onclick="navigateTo('projects')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                Back to Boards
+              </button>
+              <h3 id="board-name" class="board-title">Project Name</h3>
+              <p id="board-desc" class="board-subtitle">Project Description</p>
+            </div>
+            <div class="board-header-actions">
+              <div class="board-members-list" id="board-members-avatars">
+                <!-- Avatars list -->
+              </div>
+              <button class="btn btn-primary" onclick="openAddTaskModal()">
+                <svg class="icon icon-inline" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                Add Task Card
+              </button>
+            </div>
+          </div>
+
+          <!-- Kanban Grid Columns -->
+          <div class="kanban-board-grid">
+            <!-- Column 1: TODO -->
+            <div class="kanban-column" id="col-todo" ondragover="allowTaskDragOver(event)" ondrop="handleTaskDrop(event, 'todo')">
+              <div class="column-header">
+                <div class="column-indicator col-todo-color"></div>
+                <h4>To Do</h4>
+                <span class="column-count" id="count-todo">0</span>
+              </div>
+              <div class="cards-container" id="tasks-todo"></div>
+            </div>
+
+            <!-- Column 2: IN PROGRESS -->
+            <div class="kanban-column" id="col-in_progress" ondragover="allowTaskDragOver(event)" ondrop="handleTaskDrop(event, 'in_progress')">
+              <div class="column-header">
+                <div class="column-indicator col-progress-color"></div>
+                <h4>In Progress</h4>
+                <span class="column-count" id="count-in_progress">0</span>
+              </div>
+              <div class="cards-container" id="tasks-in_progress"></div>
+            </div>
+
+            <!-- Column 3: REVIEW -->
+            <div class="kanban-column" id="col-review" ondragover="allowTaskDragOver(event)" ondrop="handleTaskDrop(event, 'review')">
+              <div class="column-header">
+                <div class="column-indicator col-review-color"></div>
+                <h4>Under Review</h4>
+                <span class="column-count" id="count-review">0</span>
+              </div>
+              <div class="cards-container" id="tasks-review"></div>
+            </div>
+
+            <!-- Column 4: DONE -->
+            <div class="kanban-column" id="col-done" ondragover="allowTaskDragOver(event)" ondrop="handleTaskDrop(event, 'done')">
+              <div class="column-header">
+                <div class="column-indicator col-done-color"></div>
+                <h4>Completed</h4>
+                <span class="column-count" id="count-done">0</span>
+              </div>
+              <div class="cards-container" id="tasks-done"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- --- MODALS --- -->
+
+  <!-- Modal: Create Project -->
+  <div class="modal hidden" id="modal-create-project">
+    <div class="modal-backdrop" onclick="closeModal('modal-create-project')"></div>
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3>Create Project Board</h3>
+        <button class="icon-btn" onclick="closeModal('modal-create-project')">&times;</button>
+      </div>
+      <form id="create-project-form" onsubmit="handleCreateProject(event)">
+        <div class="form-group">
+          <label for="project-name">Project Name</label>
+          <input type="text" id="project-name" placeholder="e.g. Mobile App Redesign" required>
+        </div>
+        <div class="form-group">
+          <label for="project-desc">Description</label>
+          <textarea id="project-desc" rows="3" placeholder="Provide summary of project goals..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Assign Team Members (Select multiple)</label>
+          <div class="members-selector-list" id="project-members-selector">
+            <!-- Dynamically listing available users with checkboxes -->
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create-project')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Task Card -->
+  <div class="modal hidden" id="modal-create-task">
+    <div class="modal-backdrop" onclick="closeModal('modal-create-task')"></div>
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3>Create Task Card</h3>
+        <button class="icon-btn" onclick="closeModal('modal-create-task')">&times;</button>
+      </div>
+      <form id="create-task-form" onsubmit="handleCreateTask(event)">
+        <div class="form-group">
+          <label for="task-title">Task Title</label>
+          <input type="text" id="task-title" placeholder="e.g. Implement Auth Logic" required>
+        </div>
+        <div class="form-group">
+          <label for="task-desc">Task Description</label>
+          <textarea id="task-desc" rows="3" placeholder="Write description details..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="task-assignee">Assignee</label>
+            <select id="task-assignee" class="select-flat">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" class="select-flat">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="task-due-date">Due Date</label>
+          <input type="date" id="task-due-date" class="input-flat">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create-task')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Task Detail & Comments -->
+  <div class="modal hidden" id="modal-task-details">
+    <div class="modal-backdrop" onclick="closeModal('modal-task-details')"></div>
+    <div class="modal-content glass-panel modal-large">
+      <div class="modal-header">
+        <h3 id="detail-task-title">Task Title</h3>
+        <button class="icon-btn" onclick="closeModal('modal-task-details')">&times;</button>
+      </div>
+      <div class="task-details-layout">
+        <!-- Left Column: Details & Comments -->
+        <div class="details-left">
+          <div class="details-block">
+            <h4>Description</h4>
+            <textarea id="detail-task-desc" class="textarea-readonly" rows="3" placeholder="No description details..."></textarea>
+          </div>
+          
+          <div class="details-block comments-block">
+            <h4>Task Comments</h4>
+            <div class="comments-list" id="task-comments-list">
+              <!-- Dynamically populated comments -->
+            </div>
+            <form class="comment-input-form" onsubmit="handleAddTaskComment(event)">
+              <input type="text" id="task-new-comment" placeholder="Write comment details..." required class="input-flat">
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Column: Settings / Actions -->
+        <div class="details-right">
+          <div class="sidebar-block">
+            <label>Current Status</label>
+            <select id="detail-task-column" onchange="updateTaskMetadata('column', this.value)" class="select-flat">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="review">Review</option>
+              <option value="done">Completed</option>
+            </select>
+          </div>
+          <div class="sidebar-block">
+            <label>Assigned To</label>
+            <select id="detail-task-assignee" onchange="updateTaskMetadata('assigned_to', this.value)" class="select-flat">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+          <div class="sidebar-block">
+            <label>Priority</label>
+            <select id="detail-task-priority" onchange="updateTaskMetadata('priority', this.value)" class="select-flat">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="sidebar-block">
+            <label>Due Date</label>
+            <input type="date" id="detail-task-due-date" onchange="updateTaskMetadata('due_date', this.value)" class="input-flat">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-time Toast Notifications Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "nikhithamuniganti37@gmail.com",
+      "password": "$2a$10$6u8MAmDtxgFWZ6v4PRf8auUJnzqZgSXXfRVUGRNoALVGt8vJdpDcm",
+      "avatar": "https://ui-avatars.com/api/?name=nikhithamuniganti37%40gmail.com&background=random&color=fff&size=128",
+      "bio": "Welcome to my profile!",
+      "created_at": "2026-07-02T16:37:39.335Z"
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "name": "ecommerce",
+      "description": "A full-stack E-Commerce Web Application developed as part of the CodeAlpha Full Stack Development Internship",
+      "created_by": 1,
+      "members": [],
+      "created_at": "2026-07-02T16:38:34.719Z"
+    }
+  ],
+  "tasks": [],
+  "comments": []
+}
